@@ -1,0 +1,17 @@
+vasp:
+  exe: /public/apps/vasp/vasp_std
+  potcar_dir: /public/home/xsy/VASP-POT
+pbs:
+  account: xsy
+  queue: batch
+  nodes_per_job: 1
+  ppn: 64
+  walltime_hours: 48
+run:
+  kppra_screen: 2000
+  kppra_prod: 10000
+  encut_buffer_screen: 1.00
+  encut_buffer_prod: 1.15
+  gap_threshold: 0.1
+  mag_threshold: 0.5
+  cif_dir: /public/home/xsy/data/cifs_relaxed

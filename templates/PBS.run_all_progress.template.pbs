@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -N vasp_run_all
+#PBS -q {{QUEUE}}
+#PBS -l nodes={{NODES}}:ppn={{PPN}}
+#PBS -l walltime={{WALLTIME}}
+#PBS -A {{ACCOUNT}}
+#PBS -j oe
+cd "$PBS_O_WORKDIR"
+mkdir -p logs; LOG=logs/run_all.log; PROG="{{VASP_EXE}}"
+echo "[START] $(date)" | tee -a "$LOG"
+retry_run(){ d="$1"; t=0; m=2; while [ $t -le $m ]; do echo "[$(date)] $d try $t"|tee -a "$LOG"; (cd "$d"&&[ -f SKIP ]&&echo "SKIP $d"&&exit 0; [ -f DONE ]&&echo "DONE $d"&&exit 0; $PROG > vasp.out 2>&1); rc=$?; if [ $rc -eq 0 ]; then (cd "$d"; touch DONE); echo "DONE $d"|tee -a "$LOG"; return 0; fi; t=$((t+1)); done; (cd "$d"; touch FAIL); echo "FAIL $d"|tee -a "$LOG"; return 1; }
+for g in gen_*; do for st in stage1_relax stage2_static stage3_dos stage4_band stage5_soc_001 stage5_soc_010 stage5_soc_100 stage6_berry; do [ -d "$g/$st" ] && retry_run "$g/$st"; done; done
+echo "[END] $(date)" | tee -a "$LOG"
